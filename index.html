@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>神仙教母照片投票</title>
+<meta name="claude:search" content="A shared photo voting wall for a fairy-tale ball themed event. Everyone can upload photos with a note, browse all entries in a gallery grid, and cast one vote for their favourite; each person may switch their single vote at any time, and only the top three vote counts are shown. Styled as a moonlit night sky in navy, lavender and gold under an illustrated banner with a carriage and castle. Also known as a photo contest, image poll or picture voting board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1c2242;--ink:#eef1ff;--mute:#aeb7dc;--line:rgba(205,214,255,.2);--card:rgba(236,240,255,.08);--glass:rgba(32,40,78,.72);--lav:#b8b0f0;--sky:#8fa7e6;--acc:#f3d58a;--accInk:#1c2242;--hand:"Huninn","Noto Sans TC",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.6 "Huninn","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;background:radial-gradient(1.5px 1.5px at 12% 18%,#fff8 50%,#0000) 0 0/220px 260px,radial-gradient(1px 1px at 70% 60%,#fff6 50%,#0000) 0 0/170px 190px,linear-gradient(180deg,#232a52 0%,#1c2242 35%,#2c2a5c 75%,#3b3470 100%) fixed;background-color:var(--bg)}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:0;padding:0 20px;font-family:var(--hand);font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:relative}
+.hero{display:block;width:100%;aspect-ratio:3104/1350;object-fit:cover;max-height:72vh;-webkit-mask-image:linear-gradient(#000 82%,#0000);mask-image:linear-gradient(#000 82%,#0000)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sub{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:-8px;padding-bottom:8px}
+.sub p{margin:0;font-family:var(--hand);font-size:clamp(17px,2.2vw,20px);color:var(--ink)}
+#status{background:linear-gradient(135deg,#f8e6b0,#e8c56c);color:var(--accInk);border-radius:999px;padding:8px 18px;font-weight:700;font-size:15px;box-shadow:0 0 18px #f3d58a55}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{font-family:var(--hand);font-size:15px;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.chip b{color:var(--acc)}
+.sharebtn{min-height:40px;font-size:14px;padding:0 14px;background:var(--lav);color:var(--accInk)}
+#logout{min-height:40px;background:none;border:1px solid var(--line);font-size:14px;padding:0 14px}
+#login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:linear-gradient(#141a36cc,#141a36ee),url(hero.jpg) center/cover}
+#login[hidden]{display:none}
+.lcard{width:min(440px,100%);background:var(--glass);border:1px solid var(--line);border-radius:26px;padding:28px 24px;text-align:center;backdrop-filter:blur(10px);box-shadow:0 0 60px #b8b0f044}
+.lcard img{width:100%;border-radius:16px;margin-bottom:18px;aspect-ratio:2/1;object-fit:cover}
+.lcard h2{margin:0 0 6px;font-family:var(--hand);font-size:clamp(28px,6vw,36px);line-height:1.15;color:var(--acc)}
+.lcard p{margin:0 0 18px;color:var(--mute);font-size:15px}
+.lcard input{width:100%;min-height:52px;border-radius:999px;border:2px solid var(--lav);background:rgba(10,14,36,.5);padding:0 20px;text-align:center;font-family:var(--hand);font-size:18px}
+.lcard input::placeholder{color:#aeb7dc99}
+.lcard button{width:100%;margin-top:14px;min-height:52px;font-size:18px;background:linear-gradient(135deg,#f8e6b0,#e8c56c);color:var(--accInk);box-shadow:0 0 24px #f3d58a55}
+#lerr{min-height:1.4em;margin:10px 0 0;color:#ffb3c1;font-size:14px}
+</style>
+<div id="login">
+  <form class="lcard" id="lform" autocomplete="off">
+    <img src="hero.jpg" alt="">
+    <h2>歡迎來到舞會 ✦</h2>
+    <p>請輸入你的暱稱，或任何代表你的名字</p>
+    <input id="lname" maxlength="20" placeholder="例如：灰姑娘、小南瓜" aria-label="暱稱" required>
+    <button type="submit">進入舞會</button>
+    <p id="lerr"></p>
+  </form>
+</div>
+<header>
+  <img class="hero" src="hero.jpg" alt="神仙教母：經夜我想去舞會！2026/12/16，南瓜馬車駛向月光下的城堡">
+  <h1 class="vh">神仙教母照片投票</h1>
+  <div class="wrap sub">
+    <p>✦ 欣賞大家的舞會照片，投給你最喜歡的一張。每人一票，可隨時改投。</p>
+    <div class="who"><span class="chip" id="hello"></span><button id="shareBtn" type="button" class="sharebtn">分享 QR Code</button><button id="logout" type="button">切換身分</button><div id="status">連線中…</div></div>
+  </div>
+</header>
+
+<style>
+.up{margin-top:12px}.up[hidden]{display:none}
+.up form{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) auto;gap:16px;align-items:stretch;padding:20px;background:var(--glass);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(8px);box-shadow:0 10px 40px #0004}
+#drop{border:2px dashed var(--lav);border-radius:16px;display:grid;place-items:center;text-align:center;min-height:150px;padding:10px;cursor:pointer;position:relative;overflow:hidden;background:rgba(184,176,240,.08)}
+#drop.on{border-color:var(--acc);background:rgba(243,213,138,.12)}
+#drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#drop span{font-family:var(--hand);font-size:16px;color:var(--mute)}
+#file{position:absolute;width:1px;height:1px;opacity:0}
+.up label{display:block;font-family:var(--hand);font-weight:700;font-size:18px;margin-bottom:6px}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(10,14,36,.45);resize:vertical}
+textarea::placeholder{color:#aeb7dc99}
+#send{background:linear-gradient(135deg,#f8e6b0,#e8c56c);color:var(--accInk);align-self:end;min-width:130px;box-shadow:0 0 20px #f3d58a44}
+#send:disabled{opacity:.4;cursor:default;box-shadow:none}
+#upmsg{grid-column:1/-1;margin:0;font-size:15px;color:var(--mute);min-height:1.5em}
+@media(max-width:700px){.up form{grid-template-columns:minmax(0,1fr)}#send{width:100%}}
+</style>
+<section class="up wrap" id="upbox" hidden>
+<form id="upform">
+  <label id="drop" for="file"><span>點這裡選照片<br>或把照片拖進來</span><input type="file" id="file" accept="image/*"></label>
+  <div><label for="note">備註</label><textarea id="note" maxlength="300" placeholder="這張照片的故事、你的舞會造型，或想說的話…"></textarea></div>
+  <button id="send" type="submit" disabled>上傳 ✦</button>
+  <p id="upmsg"></p>
+</form>
+</section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding-block:36px 10px}
+.bar h2{margin:0;font-family:var(--hand);font-size:clamp(26px,4vw,36px);line-height:1.1}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--glass)}
+.seg button{background:none;font-weight:400}
+.seg button[aria-pressed=true]{background:var(--lav);color:var(--accInk);font-weight:700}
+#mine{margin:0 0 14px;color:var(--mute);font-size:15px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:22px;padding-bottom:64px}
+.card{background:var(--glass);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;position:relative;border:1px solid var(--line);box-shadow:0 8px 30px #0003;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 36px #0005,0 0 0 1px var(--lav)}
+.card.voted{border:2px solid var(--acc);box-shadow:0 0 26px #f3d58a55}
+.card .ph{aspect-ratio:4/3;background:rgba(184,176,240,.12);border:0;padding:0;border-radius:0;display:block;width:100%;min-height:0}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.rib{position:absolute;top:12px;left:12px;font-family:var(--hand);font-weight:700;font-size:15px;padding:4px 14px;border-radius:999px;color:var(--accInk);background:linear-gradient(135deg,#fff3c9,#e8c56c);box-shadow:0 0 16px #f3d58a88}
+.rib.r2{background:linear-gradient(135deg,#f3f5ff,#b9c4e8);box-shadow:0 0 14px #c9d3ff77}
+.rib.r3{background:linear-gradient(135deg,#efe4ff,#b8a3e6);box-shadow:0 0 14px #b8b0f077}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.note{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.note.empty{color:var(--mute)}
+.meta{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:10px;align-items:center;margin-top:auto}
+.cnt{font-family:var(--hand);font-size:30px;font-weight:700;line-height:1;color:var(--acc)}
+.cnt small{font-size:14px;color:var(--mute);margin-left:4px}
+.vote{margin-left:auto;background:none;border:2px solid var(--lav);color:var(--ink)}
+.vote:hover:not(:disabled){background:rgba(184,176,240,.18)}
+.card.voted .vote,.vote.on{background:linear-gradient(135deg,#f8e6b0,#e8c56c);border-color:var(--acc);color:var(--accInk)}
+.vote:disabled{opacity:.4;cursor:default}
+.podium{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.podium .card:first-child{grid-column:1/-1;max-width:640px;width:100%;justify-self:center}
+.podium .card:first-child .rib{font-size:18px;padding:6px 18px}
+.empty-state{grid-column:1/-1;text-align:center;padding:64px 16px;color:var(--mute);font-family:var(--hand);font-size:18px;border:2px dashed var(--line);border-radius:20px}
+</style>
+<main class="wrap">
+  <div class="bar">
+    <h2 id="total">舞會照片</h2>
+    <div class="seg" role="group" aria-label="排序">
+      <button id="sNew" aria-pressed="true">最新</button>
+      <button id="sTop" aria-pressed="false">前三名 ✦</button>
+    </div>
+  </div>
+  <p id="mine"></p>
+  <div id="grid"><div class="empty-state">正在載入照片…</div></div>
+</main>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:22px;padding:0;max-width:min(920px,94vw);width:100%;background:#1f2648;color:var(--ink);box-shadow:0 0 60px #b8b0f033}
+dialog::backdrop{background:rgba(10,12,30,.8)}
+dialog img{width:100%;max-height:70vh;object-fit:contain;background:#0c0f24;display:block}
+.dlg{padding:16px 20px 20px;display:grid;gap:12px}
+.dlg .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.ghost{background:var(--card);border:1px solid var(--line)}
+.sharedlg{max-width:min(440px,94vw)}
+.danger{background:none;color:#ffb3c1;border:2px solid #ffb3c1}
+</style>
+<dialog id="share" class="sharedlg">
+  <div class="dlg" style="text-align:center;justify-items:center">
+    <h2 style="margin:0;font-family:var(--hand);color:var(--acc);font-size:28px">掃描進入舞會 ✦</h2>
+    <img src="qr.png" alt="網頁連結的 QR Code" style="width:min(300px,70vw);height:auto;max-height:none;background:#fff;border-radius:16px;padding:8px">
+    <code id="sUrl" style="font-size:14px;color:var(--mute);overflow-wrap:anywhere">https://claude.ai/artifact/4UYcnGE1uTmEYGEmQrUopv</code>
+    <div class="acts" style="justify-content:center"><button id="sCopy" class="ghost">複製連結</button><button id="sClose" class="ghost">關閉</button></div>
+  </div>
+</dialog>
+<dialog id="dlg">
+  <img id="dImg" alt="">
+  <div class="dlg">
+    <div class="meta" id="dMeta"></div>
+    <p class="note" id="dNote"></p>
+    <textarea id="dEdit" maxlength="300" hidden></textarea>
+    <div class="acts">
+      <button class="danger" id="dDel" hidden>刪除照片</button>
+      <button class="ghost" id="dEditBtn" hidden>編輯備註</button>
+      <button class="ghost" id="dSave" hidden>儲存備註</button>
+      <button id="dVote" class="vote">投這張</button>
+      <button class="ghost" id="dClose">關閉</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,user=null,assets=null,me=null,admin=false,nick='',host=false;
+const hk=s=>[...s].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261)>>>0;
+let photos=[],votes={},sort='new',pick=null,openId=null,names={};
+
+const status=t=>$('#status').textContent=t;
+const fmt=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const counts=()=>{const c={};for(const p of Object.values(votes))c[p]=(c[p]||0)+1;return c};
+const topRanks=c=>{const r={};photos.filter(p=>c[p.id]>0).sort((a,b)=>c[b.id]-c[a.id]||a.at-b.at).slice(0,3).forEach((p,i)=>r[p.id]=i+1);return r};
+const myVote=()=>{const v=me&&votes[me];return v&&photos.some(p=>p.id===v)?v:null};
+const who=p=>p.byName||names[p.by]||'';
+const src=p=>(typeof p.url==='string'&&/^(\/_blob\/|https:\/\/)/.test(p.url))?p.url:'/_blob/'+encodeURIComponent(p.asset);
+let loaded=false;
+
+async function loadNames(){
+  if(!user)return;
+  const ids=[...new Set(photos.map(p=>p.by).filter(Boolean))];
+  try{const ps=await user.profiles(ids);for(const id of ids)names[id]=(ps[id]&&ps[id].name)||'某人';render()}catch(e){}
+}
+
+function render(){
+  const c=counts(),mv=myVote();
+  const rank=topRanks(c);
+  const list=sort==='top'?photos.filter(p=>rank[p.id]).sort((a,b)=>rank[a.id]-rank[b.id]):[...photos].sort((a,b)=>b.at-a.at);
+  $('#total').textContent=sort==='top'?'舞會前三名':`舞會照片（${photos.length}）`;
+  $('#grid').classList.toggle('podium',sort==='top');
+  const tv=Object.values(votes).filter(v=>photos.some(p=>p.id===v)).length;
+  $('#mine').textContent=!me?'登入後即可投票。':mv?`你已投票。點其他照片的「投這張」可改投，再點一次可收回。共 ${tv} 人投票。`:`你還沒投票，每人限投一票。共 ${tv} 人投票。`;
+  if(!list.length){$('#grid').innerHTML=sort==='top'&&loaded&&photos.length?'<div class="empty-state">還沒有人投票，快去投下你的一票 ✦</div>':!loaded?'<div class="empty-state">正在載入照片…</div>':'<div class="empty-state">還沒有照片，上傳第一張舞會照吧 ✦</div>';return}
+  $('#grid').innerHTML=list.map(p=>{
+    const n=c[p.id]||0,on=mv===p.id,r=rank[p.id];
+    return `<article class="card${on?' voted':''}" data-id="${esc(p.id)}">
+      ${r?`<span class="rib r${r}">第 ${r} 名</span>`:''}
+      <button class="ph" data-open="${esc(p.id)}" aria-label="放大照片"><img loading="lazy" src="${esc(src(p))}" data-fb="${esc('/_blob/'+encodeURIComponent(p.asset))}" alt="${esc(p.note||'上傳的照片')}"></button>
+      <div class="body">
+        <p class="note${p.note?'':' empty'}">${esc(p.note||'（沒有備註）')}</p>
+        <div class="meta">${esc(who(p))}${who(p)?' · ':''}${esc(fmt(p.at))}</div>
+        <div class="row">${r?`<span class="cnt">${n}<small>票</small></span>`:''}
+        <button class="vote" data-vote="${esc(p.id)}" ${me?'':'disabled'} aria-pressed="${on}">${on?'✓ 已投':'投這張'}</button></div>
+      </div></article>`}).join('');
+  if(openId)fillDlg();
+}
+
+async function vote(id){
+  if(!db||!me)return;
+  const ref=db.doc('votes/'+me);
+  try{
+    if(myVote()===id){await ref.delete();status('已收回投票')}
+    else{await ref.set({photo:id,at:Date.now()});status('投票成功！')}
+  }catch(e){status('投票失敗：這個帳號可能只有檢視權限')}
+}
+
+/* 上傳 */
+const file=$('#file'),drop=$('#drop');
+function setPick(f){
+  if(!f||!f.type.startsWith('image/')){$('#upmsg').textContent='請選擇圖片檔。';return}
+  if(f.size>32*1024*1024){$('#upmsg').textContent='照片太大（上限 32 MB）。';return}
+  pick=f;const u=URL.createObjectURL(f);
+  drop.innerHTML='';const im=new Image();im.src=u;im.alt='預覽';drop.append(im,file);
+  $('#send').disabled=!assets;$('#upmsg').textContent=f.name;
+}
+file.addEventListener('change',()=>setPick(file.files[0]));
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('on')}));
+drop.addEventListener('drop',e=>setPick(e.dataTransfer.files[0]));
+$('#upform').addEventListener('submit',async e=>{
+  e.preventDefault();if(!host||!pick||!assets||!db)return;
+  const btn=$('#send');btn.disabled=true;$('#upmsg').textContent='上傳中…';
+  try{
+    const a=await assets.upload(pick);
+    const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    await db.doc('photos/'+id).set({asset:a.id,url:a.url||'',note:$('#note').value.trim().slice(0,300),by:me||'',byName:nick,at:Date.now()});
+    pick=null;$('#note').value='';drop.innerHTML='<span>點這裡選照片<br>或把照片拖進來</span>';drop.append(file);file.value='';
+    $('#upmsg').textContent='上傳完成！';
+  }catch(err){$('#upmsg').textContent='上傳失敗：'+((err&&err.message)||'請稍後再試');btn.disabled=false}
+});
+
+/* 大圖與備註 */
+const dlg=$('#dlg');
+function fillDlg(){
+  const p=photos.find(x=>x.id===openId);if(!p){dlg.close();return}
+  const c=counts(),r=topRanks(c)[p.id],n=c[p.id]||0,on=myVote()===p.id,mineP=host;
+  $('#dImg').src=src(p);$('#dImg').alt=p.note||'照片';
+  $('#dMeta').textContent=`${who(p)?who(p)+' · ':''}${fmt(p.at)}${r?` · 第 ${r} 名 · ${n} 票`:''}`;
+  if($('#dEdit').hidden){$('#dNote').textContent=p.note||'（沒有備註）';$('#dNote').className='note'+(p.note?'':' empty')}
+  $('#dEditBtn').hidden=!mineP||!$('#dEdit').hidden;
+  $('#dDel').hidden=!mineP;
+  const v=$('#dVote');v.textContent=on?'✓ 已投（點擊收回）':'投這張';v.disabled=!me;
+  v.classList.toggle('on',on);
+}
+function openP(id){openId=id;$('#dEdit').hidden=true;$('#dSave').hidden=true;$('#dNote').hidden=false;fillDlg();dlg.showModal()}
+dlg.addEventListener('close',()=>{openId=null});
+$('#dClose').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('#dVote').addEventListener('click',()=>openId&&vote(openId));
+$('#dEditBtn').addEventListener('click',()=>{if(!host)return;const p=photos.find(x=>x.id===openId);$('#dEdit').value=p.note||'';$('#dEdit').hidden=false;$('#dNote').hidden=true;$('#dSave').hidden=false;$('#dEditBtn').hidden=true;$('#dEdit').focus()});
+$('#dSave').addEventListener('click',async()=>{
+  const p=photos.find(x=>x.id===openId);if(!p||!host)return;
+  try{await db.doc('photos/'+p.id).update({note:$('#dEdit').value.trim().slice(0,300)});status('備註已更新')}catch(e){status('儲存失敗')}
+  $('#dEdit').hidden=true;$('#dNote').hidden=false;$('#dSave').hidden=true;fillDlg();
+});
+$('#dDel').addEventListener('click',async()=>{
+  const b=$('#dDel');
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='確定刪除？';setTimeout(()=>{b.dataset.sure='';b.textContent='刪除照片'},4000);return}
+  const p=photos.find(x=>x.id===openId);if(!p||!host)return;
+  try{await db.doc('photos/'+p.id).delete();dlg.close();status('已刪除照片')}catch(e){status('刪除失敗')}
+});
+
+$('#grid').addEventListener('click',e=>{
+  const v=e.target.closest('[data-vote]');if(v)return vote(v.dataset.vote);
+  const o=e.target.closest('[data-open]');if(o)openP(o.dataset.open);
+});
+$('#sNew').addEventListener('click',()=>{sort='new';$('#sNew').setAttribute('aria-pressed','true');$('#sTop').setAttribute('aria-pressed','false');render()});
+$('#sTop').addEventListener('click',()=>{sort='top';$('#sTop').setAttribute('aria-pressed','true');$('#sNew').setAttribute('aria-pressed','false');render()});
+
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.fb&&i.src.indexOf(i.dataset.fb)<0){i.src=i.dataset.fb}},true);
+/* 分享 */
+const sdlg=$('#share');
+$('#shareBtn').addEventListener('click',()=>sdlg.showModal());
+$('#sClose').addEventListener('click',()=>sdlg.close());
+sdlg.addEventListener('click',e=>{if(e.target===sdlg)sdlg.close()});
+$('#sCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#sUrl').textContent);$('#sCopy').textContent='已複製 ✓'}catch(e){$('#sCopy').textContent='請手動複製'}setTimeout(()=>$('#sCopy').textContent='複製連結',2000)});
+/* 登入 */
+function enter(name){
+  nick=name;host=hk(name.normalize('NFKC'))===2364708844;
+  try{sessionStorage.setItem('ballNick',name)}catch(e){}
+  $('#login').hidden=true;
+  $('#hello').innerHTML='';const b=document.createElement('b');b.textContent=nick;$('#hello').append('嗨，',b,host?'（管理者）':'');
+  $('#upbox').hidden=!host;
+  document.querySelector('.sub p').textContent=host?'✦ 你可以上傳照片並留下備註，也能投票。每人一票，可隨時改投。':'✦ 欣賞大家的舞會照片，投給你最喜歡的一張。每人一票，可隨時改投。';
+  render();
+}
+$('#lform').addEventListener('submit',e=>{
+  e.preventDefault();const v=$('#lname').value.trim();
+  if(!v){$('#lerr').textContent='請輸入暱稱';return}
+  enter(v.slice(0,20));
+});
+$('#logout').addEventListener('click',()=>{try{sessionStorage.removeItem('ballNick')}catch(e){}nick='';host=false;$('#upbox').hidden=true;$('#lname').value='';$('#lerr').textContent='';$('#login').hidden=false;$('#lname').focus()});
+try{const s=sessionStorage.getItem('ballNick');if(s)enter(s)}catch(e){}
+if(!$('#login').hidden)$('#lname').focus();
+
+/* 連線 */
+(async()=>{
+  const timer=setTimeout(()=>{if(!photos.length)$('#grid').innerHTML='<div class="empty-state">載入較慢，請稍候或重新整理。</div>'},10000);
+  db=await claude.use('db');
+  if(!db){clearTimeout(timer);status('請登入才能使用');$('#grid').innerHTML='<div class="empty-state">請先登入 claude.ai 帳號，再開啟這個連結，才能看到照片與投票。</div>';return}
+  user=await claude.use('user');
+  try{me=user?await user.id():null}catch(e){}
+  try{admin=user?!!(await user.canEdit()):false}catch(e){}
+  assets=await claude.use('assets');
+  if(!assets){$('#send').disabled=true;$('#upmsg').textContent='這個 claude.ai 帳號沒有上傳權限，請分享者把你設為 Contributor 或以上。'}
+  status(me?'已連線 · 每人一票':'已連線');
+  db.collection('photos').onSnapshot(s=>{
+    clearTimeout(timer);
+    const list=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.asset);
+    if(!list.length&&s.metadata&&s.metadata.fromCache&&!loaded)return;
+    loaded=true;photos=list;render();loadNames();
+  },()=>{clearTimeout(timer);status('讀取照片失敗')});
+  db.collection('votes').onSnapshot(s=>{
+    votes={};for(const d of s.docs){const v=d.data();if(v&&v.photo)votes[d.id]=v.photo}
+    render();
+  },()=>{});
+})();
+}
+</script>
+</body>
+</html>
